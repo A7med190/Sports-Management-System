@@ -11,6 +11,8 @@ DEBUG = config('DEBUG', default=True, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
+SITE_URL = config('SITE_URL', default='http://localhost:8000')
+
 DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -26,6 +28,7 @@ THIRD_PARTY_APPS = [
     'corsheaders',
     'django_filters',
     'drf_spectacular',
+    'channels',
 ]
 
 LOCAL_APPS = [
@@ -39,6 +42,7 @@ LOCAL_APPS = [
     'apps.results',
     'apps.notifications',
     'apps.payments',
+    'core',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -53,6 +57,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.idempotency.IdempotencyMiddleware',
 ]
 
 ROOT_URLCONF = 'sports_management.urls'
@@ -74,6 +79,18 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'sports_management.wsgi.application'
+ASGI_APPLICATION = 'sports_management.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts': [(config('REDIS_HOST', default='127.0.0.1'), config('REDIS_PORT', default=6379))],
+            'capacity': 1500,
+            'expiry': 10,
+        },
+    },
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -181,6 +198,15 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@sportsmanagem
 
 CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:3000').split(',')
 
+CDN_URL = config('CDN_URL', default='')
+CDN_ENABLED = bool(CDN_URL)
+
+IDEMPOTENCY_CACHE_TIMEOUT = config('IDEMPOTENCY_CACHE_TIMEOUT', default=86400, cast=int)
+IDEMPOTENCY_HEADER = 'HTTP_X_IDEMPOTENCY_KEY'
+
+CIRCUIT_BREAKER_FAILURES = config('CIRCUIT_BREAKER_FAILURES', default=5, cast=int)
+CIRCUIT_BREAKER_TIMEOUT = config('CIRCUIT_BREAKER_TIMEOUT', default=60, cast=int)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -207,6 +233,13 @@ LOGGING = {
             'propagate': False,
         },
     },
+}
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }
 
 CELERY_BROKER_URL = config('REDIS_URL', default='redis://127.0.0.1:6379/0')

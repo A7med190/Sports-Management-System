@@ -29,8 +29,8 @@ class ResultCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         match = attrs['match']
-        if match.status != 'COMPLETED':
-            raise serializers.ValidationError({'match': 'Match must be completed before submitting results.'})
+        if match.status == 'COMPLETED':
+            raise serializers.ValidationError({'match': 'Match is already completed.'})
         if Result.objects.filter(match=match).exists():
             raise serializers.ValidationError({'match': 'Result already exists for this match.'})
         return attrs

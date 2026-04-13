@@ -19,4 +19,6 @@ class VenueSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'slug', 'created_at', 'updated_at')
 
     def get_created_by_email(self, obj):
-        return obj.created_by.email if obj.created_by else None
+        if obj.created_by and hasattr(obj.created_by, 'email'):
+            return obj.created_by.email
+        return None

@@ -1,5 +1,5 @@
 import sentry_sdk
-from .base import *  # noqa: F401,F403
+from .base import *
 
 DEBUG = False
 
@@ -22,6 +22,17 @@ CACHES = {
     }
 }
 
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts': [config('REDIS_URL', default='redis://127.0.0.1:6379/0')],
+            'capacity': 1500,
+            'expiry': 10,
+        },
+    },
+}
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
@@ -31,6 +42,9 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+
+CDN_URL = config('CDN_URL', default='')
+CDN_ENABLED = bool(CDN_URL)
 
 SENTRY_DSN = config('SENTRY_DSN', default='')
 if SENTRY_DSN:

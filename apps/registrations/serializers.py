@@ -40,5 +40,5 @@ class RegistrationCreateSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        validated_data.pop('event')
-        return Registration.objects.create(event=self.context['request'].data.get('event'), **validated_data)
+        event = validated_data.pop('event')
+        return Registration.objects.create(event=event, **validated_data)

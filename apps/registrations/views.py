@@ -136,15 +136,19 @@ class RegistrationApproveView(APIView):
     permission_classes = [IsAuthenticated, IsOrganizer]
 
     def post(self, request, registration_id):
+        from django.db import transaction
         try:
-            registration = Registration.objects.select_related('event').get(id=registration_id)
-            if request.user.role != 'ADMIN' and registration.event.organizer != request.user:
-                return error_response(message='Permission denied.', status_code=status.HTTP_403_FORBIDDEN)
-            if registration.status != 'PENDING':
-                return error_response(message='Only pending registrations can be approved.')
-            registration.status = 'APPROVED'
-            registration.save(update_fields=['status'])
-            return success_response(data=RegistrationSerializer(registration).data, message='Registration approved.')
+            with transaction.atomic():
+                registration = Registration.objects.select_related('event').select_for_update().get(id=registration_id)
+                if request.user.role != 'ADMIN' and registration.event.organizer != request.user:
+                    return error_response(message='Permission denied.', status_code=status.HTTP_403_FORBIDDEN)
+                if registration.status != 'PENDING':
+                    return error_response(message='Only pending registrations can be approved.')
+                if registration.event.current_participants >= registration.event.max_participants:
+                    return error_response(message='Event is full.', status_code=status.HTTP_400_BAD_REQUEST)
+                registration.status = 'APPROVED'
+                registration.save(update_fields=['status'])
+                return success_response(data=RegistrationSerializer(registration).data, message='Registration approved.')
         except Registration.DoesNotExist:
             return error_response(message='Registration not found.', status_code=status.HTTP_404_NOT_FOUND)
 

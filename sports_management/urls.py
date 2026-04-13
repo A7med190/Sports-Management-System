@@ -28,6 +28,7 @@ urlpatterns = [
     path('api/v1/notifications/', include('apps.notifications.urls')),
     path('api/v1/payments/', include('apps.payments.urls')),
     path('api/health/', health_check, name='health-check'),
+    path('api/v1/', include('core.urls')),
 ]
 
 if settings.DEBUG:

@@ -41,7 +41,7 @@ class RegisterView(APIView):
         user.profile.verification_token = verification_token
         user.profile.save(update_fields=['verification_token'])
 
-        verification_link = f"{settings.DEFAULT_FROM_EMAIL}/api/v1/auth/verify-email/?token={verification_token}"
+        verification_link = f"{settings.SITE_URL}/api/v1/auth/verify-email/?token={verification_token}"
         send_mail(
             subject='Verify your email',
             message=f'Click the link to verify your email: {verification_link}',
@@ -87,7 +87,7 @@ class ResendVerificationView(APIView):
         request.user.profile.verification_token = verification_token
         request.user.profile.save(update_fields=['verification_token'])
 
-        verification_link = f"{settings.DEFAULT_FROM_EMAIL}/api/v1/auth/verify-email/?token={verification_token}"
+        verification_link = f"{settings.SITE_URL}/api/v1/auth/verify-email/?token={verification_token}"
         send_mail(
             subject='Verify your email',
             message=f'Click the link to verify your email: {verification_link}',
@@ -114,7 +114,7 @@ class PasswordResetRequestView(APIView):
             user.profile.reset_token_expires = timezone.now() + timedelta(hours=1)
             user.profile.save(update_fields=['reset_token', 'reset_token_expires'])
 
-            reset_link = f"/api/v1/auth/password-reset/confirm/?token={reset_token}"
+            reset_link = f"{settings.SITE_URL}/api/v1/auth/password-reset/confirm/?token={reset_token}"
             send_mail(
                 subject='Password Reset Request',
                 message=f'Click the link to reset your password: {reset_link}',
